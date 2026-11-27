@@ -147,7 +147,7 @@ At start-up, the ESP32's IP address is displayed. To change the station or to co
 - **Night time audio volume** - Set the volume level for audio announcements during night time hours.
 - **Enable station reverb effect** - Enables a reverb (echo) effect for more atmospheric sounding announcements.
 - **Limit announcement rate** - sets the minimum time between spoken announcements.
-- **Enable "calling at" announcements** - The station announcements will read out the full listing of calling stations for a service.
+- **Enable "calling at" announcements** - The station announcements will include the full listing of calling stations for a service.
 - **Automatic firmware updates at startup** - automatically checks for AND installs the latest firmware from this repository when the system starts up.
 - **Daily check for firmware updates** - when enabled, the system will check for and install any updates just after midnight if the board is powered on.
 - **Automatic speech pack updates at startup** - automatically checks for AND downloads available updates for installed speech packs when the system starts up.
@@ -205,7 +205,7 @@ Every UK bus stop has a unique ATCO code number. To find the ATCO code of the st
 To set a custom time zone for the departure board clock, you will need to enter the POSIX time zone string for your location. Some examples are `CST6CDT,M3.2.0/2,M11.1.0/2` for Canada (Central Time) and `AEST-10AEDT,M10.1.0,M4.1.0/3` for Australia (Eastern Time). The easiest way to find the correct syntax is to ask your favourite AI chat engine *"What is the POSIX time zone string for ..."*. Note that changing the time zone only affects the clock (and date) display. Service times are *always* shown in UK time.
 
 ### Speech-Packs ###
-Two [speech-packs](https://github.com/gadec-uk/speech-packs) are included. Both were generated using [Chatterbox AI](https://chatterboxai.net/) with public domain voice samples from [LibriVox](https://librivox.org/). "Andy" was created from a voice sample of [Andy Minter](https://librivox.org/reader/152) and "Ruth" was created from a voice sample of [Ruth Golding](https://librivox.org/reader/2607). All of the generated audio files were level matched to ITU-R BS.1770-3 Loudness at -17 LUFS and then MP3 mono encoded at 48kbps with a sample rate of 22050Hz.
+Two [speech-packs](https://github.com/gadec-uk/speech-packs) are included. Both were generated using [Chatterbox AI](https://chatterboxai.net/) with public domain voice samples from [LibriVox](https://librivox.org/). All of the generated audio files were level matched to ITU-R BS.1770-3 Loudness at -17 LUFS and then MP3 mono encoded at 48kbps with a sample rate of 22050Hz.
 
 Additional speech-packs can be added to the card. You must follow the same file and folder naming conventions and all files must be encoded as MP3 mono 22050Hz at 48kbps. User created Speech Packs should be stored in folders VA, VB, VC etc. Folders V3 to V9 are reserved for future system Speech Packs.
 
