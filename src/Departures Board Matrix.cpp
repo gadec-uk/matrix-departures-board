@@ -321,12 +321,15 @@ static bool ftpRunning = false;            // Was the FTP server started?
 static bool audioInitialised = false;      // Was the audio system setup OK?
 static bool enableAudioAnnouncements = false;  // Audio announcements are active
 static bool enableAudioCallingList = true; // Announce the "calling at" stations list
+static bool enableSecAnnouncments = false; // Include safety & security announcements
+static uint8_t lastSecMessage = 0;         // Previous security announcement
 static bool enableReverb = true;           // Add the station reverb effect into the audio pipeline
 static int audioVolume = 160;              // Day time audio volume
 static int audioVolumeNight = 160;         // Night time audio volume
 static char audioVoice[6] = "/V1";         // Selected audio announcer speechpack
 static bool audioMuted = false;            // Has the user muted the audio
 static unsigned long lastAnnouncement = 0; // Time of last audio announcement
+static unsigned long lastSecAnnouncement = 0; // Time of last security announcement
 static unsigned long limitTalk = 0;        // Minimum time (ms) between audio announcements
 static uint8_t cardType = 100;             // SD card type (for info)
 static int numCarouselSlots = 0;
@@ -1639,6 +1642,7 @@ void loadConfig(bool coldBoot = false, boardModes requestedMode = MODE_LOADCONFI
         if (settings["enableAudio"].is<bool>())       enableAudioAnnouncements = (settings["enableAudio"] && cardReaderReady);
         if (settings["enableReverb"].is<bool>())      enableReverb = settings["enableReverb"];
         if (settings["enableAudioCalling"].is<bool>()) enableAudioCallingList = settings["enableAudioCalling"];
+        if (settings["enableSecAnnouncements"].is<bool>()) enableSecAnnouncments = settings["enableSecAnnouncements"];
         if (settings["voice"].is<const char*>())      strlcpy(audioVoice, settings["voice"], sizeof(audioVoice));
         if (settings["limitTalk"].is<int>())          limitTalk = settings["limitTalk"].as<int>() * 1000;
         if (settings["volume"].is<int>())             audioVolume = settings["volume"];
@@ -2080,13 +2084,16 @@ String getContentType(String filename) {
 bool handleStreamFile(String filename, AsyncWebServerRequest *request, fs::FS &fs = LittleFS, bool isGzip = false) {
   if (fs.exists(filename)) {
     String contentType = getContentType(filename);
-    AsyncWebServerResponse *response = request->beginResponse(LittleFS, filename, contentType);
+    AsyncWebServerResponse *response = request->beginResponse(fs, filename, contentType);
     if (isGzip) {
       response->addHeader("Content-Encoding", "gzip");
     }
     request->send(response);
     return true;
-  } else return false;
+  } else {
+    request->send(404,contentTypeText,"File not found");
+    return false;
+  }
 }
 
 // Stream a file stored in flash
@@ -3724,9 +3731,13 @@ bool playPrimaryService(const char *announcer, bool checkPath = true) {
   if (station->service[0].isCancelled) {
     // "operating company"
     sprintf(speechFile,"OP/%s",station->service[0].opcoId);
-    result = result && addAudioToQueue(announcer, speechFile, checkPath);
-    // "regret to announce the cancellation of the"
-    result = result && addAudioToQueue(announcer, "AN/C", checkPath);
+    if (addAudioToQueue(announcer, speechFile, checkPath)) {
+      // "regret to announce the cancellation of the"
+      result = result && addAudioToQueue(announcer, "AN/C", checkPath);
+    } else {
+      // "We regret to announce the cancellation of the"
+      result = result && addAudioToQueue(announcer, "AN/K", checkPath);
+    }
   } else {
     if (station->platformAvailable && station->service[0].platform[0] && (isdigit(station->service[0].platform[0]) || (station->service[0].platform[0] >= 'A' && station->service[0].platform[0] <= 'D')) && strcmp(station->service[0].platform,"BUS")) {
       if (station->service[0].atPlatform) {
@@ -3768,7 +3779,10 @@ bool playPrimaryService(const char *announcer, bool checkPath = true) {
   if (!station->service[0].isCancelled) {
     //"operating company service to"
     sprintf(speechFile,"OP/%s$",station->service[0].opcoId);
-    result = result && addAudioToQueue(announcer, speechFile, checkPath);
+    if (!addAudioToQueue(announcer, speechFile, checkPath)) {
+      // "service to"
+      result = result && addAudioToQueue(announcer, "AN/S", checkPath);
+    }
   } else {
     // "service to"
     result = result && addAudioToQueue(announcer, "AN/S", checkPath);
@@ -3887,9 +3901,13 @@ bool playPrimaryService(const char *announcer, bool checkPath = true) {
   if ((delayMins > 5 || station->service[0].isDelayed || strcmp(station->service[0].etd,"Delayed")==0) && !station->service[0].isCancelled) {
     // "operating company"
     sprintf(speechFile,"OP/%s",station->service[0].opcoId);
-    result = result && addAudioToQueue(announcer, speechFile, checkPath,500);
-    // "apologises for the late running of this service"
-    result = result && addAudioToQueue(announcer, "AN/Y", checkPath);
+    if (addAudioToQueue(announcer, speechFile, checkPath,500)) {
+      // "apologises for the late running of this service"
+      result = result && addAudioToQueue(announcer, "AN/Y", checkPath);
+    } else {
+      // "we apologise for the late running of this service"
+      result = result && addAudioToQueue(announcer, "AN/J", checkPath);
+    }
     // Check if we have a reason
     if (station->serviceMessage[0]) {
       for (int i=0;i<NUM_REASONS;++i) {
@@ -4022,6 +4040,21 @@ void departureBoardLoop() {
   if (audioInitialised && enableAudioAnnouncements && station->numServices && strcmp(station->service[0].serviceId,currentServiceId) && (millis()-lastAnnouncement >= limitTalk || !lastAnnouncement)) {
     strlcpy(currentServiceId,station->service[0].serviceId,sizeof(currentServiceId));
     if (playPrimaryService(audioVoice,true)) playPrimaryService(audioVoice,false);
+  } else if (audioInitialised && enableAudioAnnouncements && enableSecAnnouncments && (millis()-lastAnnouncement >= limitTalk || !lastAnnouncement) && millis()-lastSecAnnouncement >= limitTalk) {
+    // Play a security announcement every 4 to 10 mins
+    if (millis()-lastSecAnnouncement > random(240000,600000)) {
+      lastSecAnnouncement = millis();
+      // Get a random security message, different to the last one
+      uint8_t secMsg = lastSecMessage;
+      while (secMsg == lastSecMessage) secMsg = random(1,12);
+      lastSecMessage = secMsg;
+      char secMsgFile[8];
+      sprintf(secMsgFile,"AN/S%d",secMsg);
+      if (addAudioToQueue(audioVoice,secMsgFile,true)) {
+        addAudioToQueue(audioVoice,"AN/$",false,2000);
+        addAudioToQueue(audioVoice,secMsgFile,false);
+      }
+    }
   }
 
   if (millis()>timer && numMessages && !isScrollingStops && !isSleeping && lastUpdateResult!=UPD_UNAUTHORISED && !noScrolling && !noDataLoaded) {

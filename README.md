@@ -8,7 +8,7 @@ A table-top version using a 3.12" OLED panel is also available [here](https://gi
 
 ## Features
 * All processing is done onboard by the ESP32-S3 processor, no middleware servers.
-* Two [speech-packs](https://github.com/gadec-uk/speech-packs) are included to provide station audio announcements for all 2600+ National Rail stations and 300+ London Underground stations, plus common delay and cancellation reasons.
+* Two [speech-packs](https://github.com/gadec-uk/speech-packs) are included to provide station audio announcements for all 2600+ National Rail stations and 300+ London Underground stations, plus common delay/cancellation reasons and safety & security announcements.
 * Optional station audio reverb effect (for that authentic atmosphere!).
 * Support for user configurable touch sensor to switch modes / stations / wake from screensaver / mute audio etc.
 * Smooth animation matching the real departures and arrivals boards.
@@ -148,6 +148,7 @@ At start-up, the ESP32's IP address is displayed. To change the station or to co
 - **Enable station reverb effect** - Enables a reverb (echo) effect for more atmospheric sounding announcements.
 - **Limit announcement rate** - sets the minimum time between spoken announcements.
 - **Enable "calling at" announcements** - The station announcements will include the full listing of calling stations for a service.
+- **Enable security announcements** - Occasional safety and security announcements will be made for National Rail stations.
 - **Automatic firmware updates at startup** - automatically checks for AND installs the latest firmware from this repository when the system starts up.
 - **Daily check for firmware updates** - when enabled, the system will check for and install any updates just after midnight if the board is powered on.
 - **Automatic speech pack updates at startup** - automatically checks for AND downloads available updates for installed speech packs when the system starts up.

@@ -835,14 +835,13 @@ void rdmRailClient::sanitiseData() {
         }
     }
     xMessages->messages[i][j] = '\0';
-    replaceWord(xMessages->messages[i],MAXMESSAGESIZE,"&lt;","<");
-    replaceWord(xMessages->messages[i],MAXMESSAGESIZE,"&gt;",">");
     replaceWord(xMessages->messages[i],MAXMESSAGESIZE,"<p>","");
     replaceWord(xMessages->messages[i],MAXMESSAGESIZE,"</p>"," ");
     replaceWord(xMessages->messages[i],MAXMESSAGESIZE,"<br>"," ");
-    replaceWord(xMessages->messages[i],MAXMESSAGESIZE,"&nbsp;"," ");
-
     removeHtmlTags(xMessages->messages[i]);
+    replaceWord(xMessages->messages[i],MAXMESSAGESIZE,"&nbsp;"," ");
+    replaceWord(xMessages->messages[i],MAXMESSAGESIZE,"&lt;","<");
+    replaceWord(xMessages->messages[i],MAXMESSAGESIZE,"&gt;",">");
     replaceWord(xMessages->messages[i],MAXMESSAGESIZE,"&amp;","&");
     replaceWord(xMessages->messages[i],MAXMESSAGESIZE,"&quot;","\"");
 

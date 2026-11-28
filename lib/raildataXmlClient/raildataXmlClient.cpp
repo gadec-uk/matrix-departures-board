@@ -975,13 +975,13 @@ void raildataXmlClient::sanitiseData() {
     replaceWord(xMessages->messages[i],MAXMESSAGESIZE,"<p>","");
     replaceWord(xMessages->messages[i],MAXMESSAGESIZE,"</p>"," ");
     replaceWord(xMessages->messages[i],MAXMESSAGESIZE,"<br>"," ");
+    removeHtmlTags(xMessages->messages[i]);
     replaceWord(xMessages->messages[i],MAXMESSAGESIZE,"&amp;nbsp;"," "); // Darwin bug
     replaceWord(xMessages->messages[i],MAXMESSAGESIZE,"&amp;amp;","&"); // Darwin bug
     replaceWord(xMessages->messages[i],MAXMESSAGESIZE,"&nbsp;"," ");
-
-    removeHtmlTags(xMessages->messages[i]);
     replaceWord(xMessages->messages[i],MAXMESSAGESIZE,"&amp;","&");
     replaceWord(xMessages->messages[i],MAXMESSAGESIZE,"&quot;","\"");
+
     // Remove unwanted text at the end of service messages...
     pruneFromPhrase(xMessages->messages[i],"More details ");
     pruneFromPhrase(xMessages->messages[i],"Latest information ");

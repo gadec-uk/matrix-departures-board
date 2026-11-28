@@ -519,6 +519,22 @@
                         </div>
                       </div>
                     </div>
+
+                    <hr class="my-0 opacity-10">
+                    <div class="py-3">
+                      <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                          <label class="form-check-label d-inline-block" for="enableSecAnnouncements">Enable security announcements</label>
+                          <i class="bi bi-info-circle ms-1" data-bs-toggle="tooltip" data-bs-placement="right"
+                            title="Include occasional safety and security station announcements."
+                            style="cursor:pointer;"></i>
+                        </div>
+                        <div class="form-check form-switch mb-0">
+                          <input class="form-check-input" type="checkbox" id="enableSecAnnouncements" role="switch">
+                        </div>
+                      </div>
+                    </div>
+
                   </div>
                 </div>
 
@@ -2333,7 +2349,8 @@
       setCheckbox("enableAudio", s.enableAudio);
       show("optAudio", s.enableAudio);
       setCheckbox("enableReverb", s.enableReverb);
-      setCheckbox("enableAudioCalling", s.enableAudioCalling);
+      setCheckbox("enableAudioCalling", s.enableAudioCalling ?? true);
+      setCheckbox("enableSecAnnouncements", s.enableSecAnnouncements ?? false);
       elements.limitTalk.value = s.limitTalk ?? 0;
 
       setCheckbox("enableSleep", s.sleep);
@@ -2554,6 +2571,7 @@
       s.enableAudio = isChecked("enableAudio");
       s.enableReverb = isChecked("enableReverb");
       s.enableAudioCalling = isChecked("enableAudioCalling");
+      s.enableSecAnnouncements = isChecked("enableSecAnnouncements");
       s.volume = parseInt(elements.volume.value);
       s.volumeNight = parseInt(elements.volumeNight.value);
       s.voice = elements.announcerVoice.value;
