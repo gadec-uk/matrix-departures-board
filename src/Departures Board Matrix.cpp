@@ -4040,7 +4040,7 @@ void departureBoardLoop() {
   if (audioInitialised && enableAudioAnnouncements && station->numServices && strcmp(station->service[0].serviceId,currentServiceId) && (millis()-lastAnnouncement >= limitTalk || !lastAnnouncement)) {
     strlcpy(currentServiceId,station->service[0].serviceId,sizeof(currentServiceId));
     if (playPrimaryService(audioVoice,true)) playPrimaryService(audioVoice,false);
-  } else if (audioInitialised && enableAudioAnnouncements && enableSecAnnouncments && (millis()-lastAnnouncement >= limitTalk || !lastAnnouncement) && millis()-lastSecAnnouncement >= limitTalk) {
+  } else if (audioInitialised && enableAudioAnnouncements && !audioMuted && enableSecAnnouncments && (millis()-lastAnnouncement >= limitTalk || !lastAnnouncement) && millis()-lastSecAnnouncement >= limitTalk) {
     // Play a security announcement every 4 to 10 mins
     if (millis()-lastSecAnnouncement > random(240000,600000)) {
       lastSecAnnouncement = millis();
