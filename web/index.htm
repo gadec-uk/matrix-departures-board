@@ -719,6 +719,43 @@
                 </div>
 
                 <hr class="my-0 opacity-10">
+                <div class="py-2">
+                  <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                      <label class="form-check-label d-block" for="optPass">Password protect web configuration</label>
+                      <div class="small text-body-secondary">Set a password to protect configuration changes</div>
+                    </div>
+                    <div class="form-check form-switch mb-0">
+                      <input class="form-check-input" type="checkbox" id="optPass" role="switch">
+                    </div>
+                  </div>
+                </div>
+
+                <div class="mb-2" id="loginDetails" style="display:none;">
+                  <div style="display:flex;gap:10px;">
+                    <div style="flex:1;">
+                      <label class="form-label" for="loginName">Username</label>
+                      <input id="loginName" type="text" maxlength="16" placeholder="Username (max 16 chars)" class="form-control">
+                    </div>
+                    <div style="flex:1;">
+                      <div class="d-flex align-items-center gap-1 mb-2">
+                        <label class="form-label mb-0" for="loginPass">Password</label>
+                        <button
+                          type="button"
+                          id="toggleLoginPass"
+                          class="btn btn-link p-0 text-secondary lh-1"
+                          aria-label="Show password"
+                          aria-pressed="false"
+                        >
+                          <i id="loginPassIcon" class="bi bi-eye" aria-hidden="true" title="toggle password visability"></i>
+                        </button>
+                      </div>
+                      <input id="loginPass" type="password" maxlength="16" placeholder="Password (max 16 chars)" class="form-control">
+                    </div>
+                  </div>
+                </div>
+
+                <hr class="my-0 opacity-10">
                 <div class="py-3">
                   <div class="d-flex justify-content-between align-items-center">
                     <div>
@@ -1096,7 +1133,12 @@
       longPressAction: document.getElementById('longPressAction'),
       doublePressAction: document.getElementById('doublePressAction'),
       limitTalk: document.getElementById('limitTalk'),
-      boardImage: document.getElementById('boardImage')
+      boardImage: document.getElementById('boardImage'),
+      optPass: document.getElementById("optPass"),
+      loginName: document.getElementById("loginName"),
+      loginPass: document.getElementById("loginPass"),
+      togglePW: document.getElementById("toggleLoginPass"),
+      passIcon: document.getElementById("loginPassIcon")
     };
 
     document.getElementById('formsettings').addEventListener('keydown', function(e) { if (e.key === 'Enter') e.preventDefault(); });
@@ -1105,6 +1147,7 @@
     const platformFilterError="Please enter a valid list of platforms to filter on, or leave blank for all services.";
     const tzError="Please enter a valid POSIX format timezone string or uncheck the \"Custom timezone\" option to use UK time.";
     const hostnameError="Please enter a valid hostname or uncheck the \"Custom hostname\" option to use the default \"DeparturesBoard\".";
+    const loginDetailsError="Please enter a valid username and password to protect the configuration interface, or disable password protection.";
     const MAX_BUS_ATCOS=10;
     const sysErr="System Error";
     const sysName="Departures Board"
@@ -1655,6 +1698,7 @@
     elements.customTZ.addEventListener("blur", validateTZ);
     elements.optHost.addEventListener("change", () => { show("customHostbox", isChecked("optHost")); if (!isChecked("optHost")) { elements.customHost.value = ""; appState.hostnameOK = true; } });
     elements.customHost.addEventListener("blur", validateHostname);
+    elements.optPass.addEventListener("change", () => { show("loginDetails", isChecked("optPass")); });
     elements.dataSource.addEventListener("change", () => { if (elements.dataSource.value != "") {appState.dataSource = parseInt(elements.dataSource.value); applyBoardMode(); }});
     elements.enableScheduler.addEventListener('change', (e) => {
         if (e.target.checked) {
@@ -1665,6 +1709,16 @@
         if (e.target.checked) {
             elements.enableScheduler.checked = false;
         }
+    });
+
+    elements.togglePW.addEventListener('click', () => {
+      const isHidden = elements.loginPass.type === 'password';
+      elements.loginPass.type = isHidden ? 'text' : 'password';
+
+      elements.togglePW.setAttribute('aria-pressed', String(isHidden));
+      elements.togglePW.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+      elements.passIcon?.classList.toggle('bi-eye', !isHidden);
+      elements.passIcon?.classList.toggle('bi-eye-slash', isHidden);
     });
 
     let timeModalInstance;
@@ -2339,6 +2393,11 @@
       setCheckbox("optHost", elements.customHost.value.length);
       show("customHostbox", elements.customHost.value.length);
 
+      elements.loginName.value = s.loginName ?? "";
+      elements.loginPass.value = s.loginPass ?? "";
+      setCheckbox("optPass", s.optPass ?? false);
+      show("loginDetails", isChecked("optPass"));
+
       elements.volume.value = s.volume ?? 152;
       const vpct = (elements.volume.value / 191) * 100;
       elements.volume.title = Math.round(vpct) + "%";
@@ -2548,6 +2607,7 @@
     async function handleSave() {
       const s = appState.jsonSettings;
       let needRestart = (((s.hostname || "") != elements.customHost.value.trim()) || (s.enableAudio != isChecked("enableAudio")) || (s.swapBG != isChecked("swapBG")) || (s.mx6126 != isChecked("mx6126")) || (s.ftp != isChecked("enableFTP")) || (s.enableReverb != isChecked("enableReverb")));
+      let needRefresh = (isChecked("optPass") && (elements.loginName.value.trim() != s.loginName || elements.loginPass.value.trim() != s.loginPass));
       s.station = appState.stationName;
       s.crs = appState.stationCRS;
       s.lat = appState.stationLatitude;
@@ -2620,17 +2680,35 @@
       }
       if (isChecked("optTZ") && elements.customTZ.value.trim().length) s.TZ = elements.customTZ.value.trim(); else delete s.TZ;
       if (isChecked("optHost") && elements.customHost.value.trim().length) s.hostname = elements.customHost.value.trim(); else delete s.hostname;
+      if (isChecked("optPass")) {
+        s.optPass = true;
+        s.loginName = elements.loginName.value.trim();
+        s.loginPass = elements.loginPass.value.trim();
+      } else {
+        s.optPass = false;
+        delete s.loginName;
+        delete s.loginPass;
+      }
       s.enableScheduler = document.getElementById('enableScheduler').checked;
       s.enableCarousel = document.getElementById('enableCarousel').checked;
       s.scheduler = appState.scheduler;
       s.carousel = appState.carousel;
       s.theme = appState.activeThemeFile;
+
       try {
-        const response = await fetch(`/savesettings${needRestart ? '?reboot=1' : ''}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(s)
+        const query = new URLSearchParams({
+          ...(needRestart && { reboot: '1' }),
+          ...(needRefresh && { refresh: '1' })
         });
+
+        const response = await fetch(
+          `/savesettings${query.toString() ? `?${query}` : ''}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(s)
+          }
+        );
 
         const text = await response.text();
         await bsAlert(text,sysName,4000);
@@ -2866,7 +2944,7 @@
         appState.boardMirror = true;
         menu.textContent = "Hide Board Display";
         fetchBoardScreen();
-        statusInterval = setInterval(fetchBoardScreen,10000);
+        statusInterval = setInterval(fetchBoardScreen,5000);
       } else {
         show("screenshot",false);
         appState.boardMirror = false;

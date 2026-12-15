@@ -164,6 +164,7 @@ At start-up, the ESP32's IP address is displayed. To change the station or to co
 - **Wake from sleep by touch for** - if the board is in screensaver mode and the touch sensor is enabled, a tap will wake the board and it will remain awake for the selected number of minutes (the countdown timer resets on each tap).
 - **Long tap action** - select what action to take for a long tap on the touch sensor.
 - **Double tap action** - select what action to take for a double-tap on the touch sensor.
+- **Password protect web configuration** - when enabled, enter a username/password combination that will be required to make configuration changes in the web interface. **NOTE:** If you forget your username/password, the only option is to factory reset your board (at the /factoryreset endpoint) or erase and reflash using the [web based installer](https://matrix-departures-board.github.io).
 - **Flip the display 180°** - Rotates the display.
 - **Swap blue/green pixel order** - different panel manufacturers use different pixel colour orders. If you board is displaying colours incorrectly, select this option to reverse the blue/green order.
 - **Enable support for FM6126A driver** - if your matrix panels use FM6126A chips they will require a special initialisation sequence.
@@ -190,12 +191,12 @@ A drop-down menu (top-right) adds the following options:
 
 A few other urls have been implemented, primarily for debugging/developer use:
 - **/factoryreset** - deletes all configuration information, api keys and WiFi credentials. The entire setup process will need to be repeated.
-- **/update** - for manual firmware updates. Download the latest binary from the [releases](https://github.com/gadec-uk/matrix-departures-board/releases). Only the **firmware.bin** file should be uploaded via */update*. The other .bin files are not used for upgrades. This method is *not* recommended for normal use.
+- **/update** - for manual firmware updates. Download the latest binary from the [releases](https://github.com/gadec-uk/matrix-departures-board/releases). Only the **firmware.bin** file should be uploaded via */update*. The other .bin files are not used for upgrades. This method is *not* recommended for normal use and is *only* available when a password protection is enabled.
 - **/info** - displays some basic information about the current running state.
 - **/formatffs** - formats the filing system, erasing the configuration files (but not the WiFi credentials).
-- **/dir** - displays a (basic) directory listing of the file system with the ability to view/delete files.
+- **/dir** - displays a directory listing of the file system with the ability to view/delete files.
 - **/upload** - upload a file to the file system.
-- **/control** - an endpoint for automation. Takes optional parameters *sleep*, *clock* and *mute* - e.g. /control?sleep=1&clock=0 will force sleep mode and turn off the display completely. /control?sleep=0 will revert to normal operation. /control?mute=1 will mute audio and /control?mute=0 will unmute. Always returns current state as json.
+- **/control** - an endpoint for automation. Takes optional parameters *sleep*, *clock* and *mute* - e.g. /control?sleep=1&clock=0 will force sleep mode and turn off the display completely. /control?sleep=0 will revert to normal operation. /control?mute=1 will mute audio and /control?mute=0 will unmute. Always returns current state as json. This endpoint does not require authentication, even if password protection is enabled.
 
 ### Bus Stop ATCO codes
 Every UK bus stop has a unique ATCO code number. To find the ATCO code of the stop you want to monitor, go to [bustimes.org/search](https://bustimes.org/search) and type a location in the search box. Select the location from the list of places shown and then select the particular stop you want from the list. The ATCO code is shown on the stop information page. After entering the code in the Departures Board setup screen, tap the **Verify** button and the location will be shown confirming your selection. You must use the **Verify** button *before* you can save changes. Up to ten of the most recently verified ATCO codes are saved and can be selected from a dropdown list for quick access. The bustimes map and search facility are also embedded in the Bus mode configuration screen from firmware B2.3 onwards.
